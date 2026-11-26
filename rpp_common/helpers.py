@@ -1,8 +1,11 @@
 """Filesystem helpers shared by RPP packages."""
 
-import logging
 from contextlib import contextmanager
 from pathlib import Path
+
+from .logger import RppLogger
+
+logger = RppLogger(__name__, use_native=True)
 
 
 @contextmanager
@@ -48,7 +51,7 @@ def restore_on_failure(*, files=(), trees=(), created_trees=None):
                         elif path.is_file():
                             paths.add(path)
             except Exception:
-                logging.getLogger(__name__).exception(
+                logger.exception(
                     "Could not inspect directory during rollback: %s", tree)
         for path in paths:
             try:
@@ -59,14 +62,14 @@ def restore_on_failure(*, files=(), trees=(), created_trees=None):
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_bytes(original)
             except Exception:
-                logging.getLogger(__name__).exception(
+                logger.exception(
                     "Could not roll back file %s", path)
         for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
             try:
                 if directory.exists():
                     directory.rmdir()
             except Exception:
-                logging.getLogger(__name__).exception(
+                logger.exception(
                     "Could not remove directory %s", directory)
         raise
 
