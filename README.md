@@ -6,6 +6,25 @@ The bundled `rpp_common` schemas contain plugin annotations (`anot.capnp`) and
 shared message types (`msgs.capnp`). Control, estimation, and model plugin
 contracts live in `rpp_interfaces`.
 
+Generated owning C++ wrappers use `hintSize` to reserve space for variable-size
+fields when their expected sizes are known:
+
+```capnp
+using Rpp = import "rpp_common/anot.capnp";
+
+struct Sample {
+  values @0 :List(Float64) $Rpp.hintSize(6);
+  label @1 :Text $Rpp.hintSize(32);
+  payload @2 :Data $Rpp.hintSize(128);
+}
+```
+
+List hints count elements. Text hints count UTF-8 bytes, excluding the terminating
+NUL; Data hints count bytes. They reserve initial message capacity without
+setting field values, changing list lengths, or limiting later growth. A struct
+list reserves its elements' fixed storage; variable data inside those elements
+can require further capacity. The annotation ID is `0xabcdef0000000000`.
+
 `rpp_common.logger.RppLogger` provides logging for RPP tooling and runtimes.
 `from rpp_py.logger import RppLogger` remains supported.
 
