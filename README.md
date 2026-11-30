@@ -25,6 +25,37 @@ setting field values, changing list lengths, or limiting later growth. A struct
 list reserves its elements' fixed storage; variable data inside those elements
 can require further capacity. The annotation ID is `0xabcdef0000000000`.
 
+A script configuration can provide a shared parameter context:
+
+```json
+"simulation": {
+  "ParameterContext": {"namespace": "jetski"},
+  "Components": {}
+}
+```
+
+Both runtimes supply this dictionary while evaluating each component's
+`parameters.py`, including nested components and later loads:
+
+```python
+from rpp_common.parameter_helpers import append_namespace
+
+class ComponentParameters:
+    world_frame = append_namespace("map")
+    body_frame = append_namespace("base_link")
+```
+
+These become `jetski/map` and `jetski/base_link`. An absent or empty namespace
+leaves the names unqualified. The loader restores the previous context after
+each evaluation. Namespace is currently the only name-resolution input.
+Additional context entries can be added to `ParameterContext` without changing
+the loader's arguments. Plugins read the supplied map through
+`context.get_parameter_context()`; it remains available after parameter loading.
+The runtime stores it as the existing `Parameters` dictionary. C++ plugins use
+`context.get_parameter_context().get<std::string>("namespace")`; Python plugins
+use `.get("namespace")` or `.get_as()` for structured values. JSON is decoded
+when reading configuration files and encoded only for process transport.
+
 `rpp_common.logger.RppLogger` provides logging for RPP tooling and runtimes.
 `from rpp_py.logger import RppLogger` remains supported.
 
