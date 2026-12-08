@@ -35,6 +35,27 @@ interface PluginRuntime {
   switchComponents @13 (
     deactivate :List(Text), activate :List(Text), handoverStates :List(HandoverState)
   ) -> (result :LifecycleResult);
+  # Apply a batch to one loaded instance. Return the committed overrides on success.
+  overrideParameters @14 (instanceId :Text, overrides :List(ParameterEntry)) -> (
+    result :LifecycleResult, parameters :List(ParameterEntry)
+  );
+}
+
+struct ParameterEntry {
+  name @0 :Text;
+  value @1 :ParameterValue;
+}
+
+struct ParameterValue {
+  union {
+    null @0 :Void;
+    boolean @1 :Bool;
+    integer @2 :Int64;
+    floatingPoint @3 :Float64;
+    text @4 :Text;
+    array @5 :List(ParameterValue);
+    object @6 :List(ParameterEntry);
+  }
 }
 
 struct LifecycleResult {
