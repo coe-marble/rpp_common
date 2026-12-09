@@ -33,7 +33,7 @@ def append_namespace(name: str) -> str:
 def load_component_parameters(component_path: str | Path, parameter_context: dict | None = None):
     """Evaluate a fresh parameters module with this load's configuration context."""
     if parameter_context is not None and not isinstance(parameter_context, dict):
-        raise TypeError("ParameterContext must be a dictionary")
+        raise TypeError("Script parameters must be a dictionary")
     context = deepcopy(parameter_context or {})
     namespace = context.get("namespace", "")
     if not isinstance(namespace, str):
