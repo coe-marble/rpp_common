@@ -18,7 +18,7 @@ include-package-data = true
 version = {attr = "rpp_common.__version__"}
 
 [tool.setuptools.package-data]
-rpp_common = ["*.capnp", "common_plugin_types/**/*.capnp"]
+rpp_common = ["*.capnp", "plugin_types/*.capnp"]
 
 [tool.setuptools.packages.find]
 include = ["rpp_common", "rpp_common.*"]
