@@ -7,3 +7,5 @@ annotation lifecycleState @0xabcde00000000000(interface) :Text;
 annotation hintSize @0xabcdef0000000000(field) :UInt32;
 # A method with one UInt8 status result can default to codeUnsupported.
 annotation optional @0xabcdef1000000000(method) :Void;
+# Allow native C++ views to supply externally owned bytes for this Data field.
+annotation allowBorrowedData @0xabcdef2000000000(field) :Void;
